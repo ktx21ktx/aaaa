@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>관리자 — 오후다섯씨</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:      #0d0d1a;
+    --bg2:     #1a1a2e;
+    --bg3:     #252540;
+    --amber:   #ffaa44;
+    --coral:   #ff7755;
+    --green:   #00ff88;
+    --violet:  #aa88ff;
+    --red:     #ff6b6b;
+    --text:    #c8c8e8;
+    --dim:     rgba(200,200,232,0.45);
+    --border:  rgba(255,170,68,0.18);
+  }
+
+  body {
+    background: radial-gradient(ellipse at 30% 40%, #1a0d08 0%, #0d0d1a 60%);
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  /* ── 헤더 ── */
+  header {
+    background: rgba(13,13,26,0.95);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  .logo {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--amber);
+    text-shadow: 0 0 12px rgba(255,170,68,0.6);
+    text-decoration: none;
+    letter-spacing: 2px;
+  }
+  .logo span { font-size: 0.65rem; color: var(--dim); display: block; letter-spacing: 4px; margin-top: 1px; }
+  nav { display: flex; gap: 16px; margin-left: auto; }
+  nav a {
+    color: var(--dim);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+  nav a:hover { color: var(--amber); border-color: var(--border); }
+  .badge-admin {
+    background: rgba(255,119,85,0.15);
+    border: 1px solid var(--coral);
+    color: var(--coral);
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 2px;
+  }
+
+  /* ── 레이아웃 ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+  h1 { font-size: 1.1rem; color: var(--amber); letter-spacing: 3px; margin-bottom: 4px; }
+  .sub { color: var(--dim); font-size: 0.75rem; letter-spacing: 1px; margin-bottom: 32px; }
+
+  .layout { display: grid; grid-template-columns: 1fr 380px; gap: 28px; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+  /* ── 폼 ── */
+  .panel {
+    background: rgba(37,37,64,0.6);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .panel-title {
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    color: var(--amber);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  label { display: block; font-size: 0.72rem; letter-spacing: 2px; color: var(--dim); margin-bottom: 6px; margin-top: 16px; }
+  label:first-of-type { margin-top: 0; }
+
+  input[type="text"], select, textarea {
+    width: 100%;
+    background: rgba(13,13,26,0.8);
+    border: 1px solid rgba(255,170,68,0.2);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="text"]:focus, select:focus, textarea:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 8px rgba(255,170,68,0.15);
+  }
+  select option { background: #1a1a2e; }
+  textarea { resize: vertical; min-height: 260px; line-height: 1.6; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 500px) { .row2 { grid-template-columns: 1fr; } }
+
+  /* 툴바 */
+  .toolbar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .tb-btn {
+    background: rgba(37,37,64,0.8);
+    border: 1px solid rgba(170,136,255,0.3);
+    border-radius: 4px;
+    color: var(--violet);
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 1px;
+  }
+  .tb-btn:hover { background: rgba(170,136,255,0.1); border-color: var(--violet); }
+
+  /* 버튼 */
+  .btn-row { display: flex; gap: 10px; margin-top: 20px; }
+  .btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 7px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-save {
+    background: linear-gradient(135deg, #cc7700, #ffaa44);
+    color: #0d0d1a;
+    font-weight: bold;
+    box-shadow: 0 2px 12px rgba(255,170,68,0.3);
+  }
+  .btn-save:hover { transform: translateY(-1px); box-shadow: 0 4px 18px rgba(255,170,68,0.45); }
+  .btn-save:active { transform: translateY(1px); }
+  .btn-cancel {
+    background: rgba(37,37,64,0.8);
+    border: 1px solid var(--border);
+    color: var(--dim);
+  }
+  .btn-cancel:hover { color: var(--text); border-color: rgba(255,170,68,0.4); }
+
+  /* ── 목록 ── */
+  .list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .count { font-size: 0.72rem; color: var(--dim); }
+  .btn-new {
+    background: rgba(255,170,68,0.1);
+    border: 1px solid var(--amber);
+    border-radius: 5px;
+    color: var(--amber);
+    font-family: 'Courier New', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-new:hover { background: rgba(255,170,68,0.2); }
+
+  .post-list { display: flex; flex-direction: column; gap: 8px; max-height: 560px; overflow-y: auto; padding-right: 4px; }
+  .post-list::-webkit-scrollbar { width: 4px; }
+  .post-list::-webkit-scrollbar-track { background: transparent; }
+  .post-list::-webkit-scrollbar-thumb { background: rgba(255,170,68,0.3); border-radius: 2px; }
+
+  .post-item {
+    background: rgba(13,13,26,0.7);
+    border: 1px solid rgba(255,170,68,0.1);
+    border-radius: 7px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: border-color 0.15s;
+  }
+  .post-item:hover { border-color: rgba(255,170,68,0.3); }
+  .post-item.active { border-color: var(--amber); background: rgba(255,170,68,0.06); }
+
+  .post-meta { flex: 1; min-width: 0; }
+  .post-title-txt {
+    font-size: 0.82rem;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+  .post-date-txt { font-size: 0.68rem; color: var(--dim); }
+  .cat-badge {
+    font-size: 0.63rem;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: rgba(170,136,255,0.12);
+    border: 1px solid rgba(170,136,255,0.3);
+    color: var(--violet);
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+  .item-actions { display: flex; gap: 5px; }
+  .ia-btn {
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    font-size: 0.65rem;
+    padding: 3px 8px;
+    transition: all 0.15s;
+  }
+  .ia-edit { color: var(--amber); }
+  .ia-edit:hover { border-color: var(--amber); background: rgba(255,170,68,0.08); }
+  .ia-del { color: var(--red); }
+  .ia-del:hover { border-color: var(--red); background: rgba(255,107,107,0.08); }
+
+  .empty-state {
+    text-align: center;
+    color: var(--dim);
+    font-size: 0.78rem;
+    letter-spacing: 1px;
+    padding: 40px 20px;
+    border: 1px dashed rgba(255,170,68,0.15);
+    border-radius: 8px;
+  }
+  .empty-state .hint { margin-top: 8px; font-size: 0.68rem; color: rgba(200,200,232,0.25); }
+
+  /* ── 테마 버튼 ── */
+  .theme-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--dim);
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    padding: 5px 10px;
+    transition: all 0.2s;
+  }
+  .theme-btn:hover { color: var(--amber); border-color: rgba(255,170,68,0.4); }
+
+  /* ── 라이트 모드 ── */
+  html.light {
+    --amber:  #b86800;
+    --coral:  #cc3311;
+    --green:  #006633;
+    --violet: #6633bb;
+    --red:    #cc2222;
+    --text:   #1e1e2e;
+    --dim:    rgba(30,30,46,0.55);
+    --border: rgba(160,110,0,0.22);
+  }
+  html.light body {
+    background: radial-gradient(ellipse at 30% 40%, #f5e8cc 0%, #fdf8f0 65%);
+  }
+  html.light header {
+    background: rgba(253,248,240,0.93);
+    border-bottom-color: rgba(180,120,0,0.18);
+  }
+  html.light .panel { background: rgba(240,228,208,0.65); border-color: rgba(160,110,0,0.2); }
+  html.light input[type="text"], html.light select, html.light textarea {
+    background: rgba(253,248,240,0.9);
+    border-color: rgba(180,120,0,0.25);
+    color: #1e1e2e;
+  }
+  html.light input[type="text"]:focus, html.light select:focus, html.light textarea:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 8px rgba(180,120,0,0.15);
+  }
+  html.light select option { background: #fdf8f0; color: #1e1e2e; }
+  html.light .tb-btn { background: rgba(240,224,200,0.8); border-color: rgba(140,100,180,0.28); }
+  html.light .post-item { background: rgba(253,248,240,0.8); border-color: rgba(180,120,0,0.12); }
+  html.light .post-item.active { background: rgba(180,120,0,0.07); border-color: var(--amber); }
+  html.light .post-title-txt { color: #1e1e2e; }
+  html.light .empty-state { color: rgba(30,30,46,0.5); border-color: rgba(160,110,0,0.18); }
+
+  /* 알림 토스트 */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: rgba(37,37,64,0.95);
+    border: 1px solid var(--amber);
+    border-radius: 8px;
+    color: var(--amber);
+    font-size: 0.78rem;
+    letter-spacing: 1px;
+    padding: 12px 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast.error { border-color: var(--red); color: var(--red); }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">오후다섯씨<span>五·後·五·時</span></a>
+  <span class="badge-admin">ADMIN</span>
+  <nav>
+    <a href="index.html">목록</a>
+    <a href="about.html">소개</a>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">라이트</button>
+  </nav>
+</header>
+
+<div class="container">
+  <h1>ADMIN PANEL</h1>
+  <p class="sub">포스트를 작성하고 관리합니다 — 데이터는 브라우저 LocalStorage에 저장됩니다</p>
+
+  <div class="layout">
+    <!-- 작성/편집 폼 -->
+    <div class="panel">
+      <div class="panel-title" id="formTitle">NEW POST</div>
+
+      <label for="fTitle">제목</label>
+      <input type="text" id="fTitle" placeholder="포스트 제목을 입력하세요">
+
+      <div class="row2">
+        <div>
+          <label for="fCat">카테고리</label>
+          <select id="fCat">
+            <option value="기초">기초</option>
+            <option value="알고리즘">알고리즘</option>
+            <option value="도구">도구</option>
+            <option value="회고">회고</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+        <div>
+          <label for="fTags">태그 (쉼표 구분)</label>
+          <input type="text" id="fTags" placeholder="git, cli, vim">
+        </div>
+      </div>
+
+      <label for="fSummary">요약 <span style="color:var(--dim);font-size:0.65rem">(미입력 시 본문 앞 100자 자동)</span></label>
+      <input type="text" id="fSummary" placeholder="선택 입력">
+
+      <label for="fContent">본문 (HTML)</label>
+      <div class="toolbar">
+        <button class="tb-btn" onclick="ins('p')">p</button>
+        <button class="tb-btn" onclick="ins('h2')">h2</button>
+        <button class="tb-btn" onclick="ins('h3')">h3</button>
+        <button class="tb-btn" onclick="ins('ul')">ul</button>
+        <button class="tb-btn" onclick="ins('code-js')">code js</button>
+        <button class="tb-btn" onclick="ins('code-bash')">code bash</button>
+        <button class="tb-btn" onclick="ins('code-py')">code py</button>
+        <button class="tb-btn" onclick="ins('blockquote')">quote</button>
+        <button class="tb-btn" onclick="ins('strong')">strong</button>
+        <button class="tb-btn" onclick="ins('a')">link</button>
+      </div>
+      <textarea id="fContent" placeholder="<p>본문을 HTML로 작성하세요.</p>"></textarea>
+
+      <div class="btn-row">
+        <button class="btn btn-save" onclick="savePost()">SAVE</button>
+        <button class="btn btn-cancel" onclick="resetForm()">CANCEL</button>
+      </div>
+    </div>
+
+    <!-- 포스트 목록 -->
+    <div class="panel">
+      <div class="list-header">
+        <div class="panel-title" style="margin:0;border:none;padding:0">POST LIST</div>
+        <span class="count" id="countLabel">0개</span>
+      </div>
+      <div id="postList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'ohfudasevssi_posts';
+let posts = [];
+let editingId = null;
+
+/* ── LocalStorage 헬퍼 ── */
+function load() {
+  try { posts = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { posts = []; }
+}
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+}
+
+/* ── 목록 렌더링 ── */
+function renderList() {
+  const el = document.getElementById('postList');
+  document.getElementById('countLabel').textContent = posts.length + '개';
+  if (!posts.length) {
+    el.innerHTML = '<div class="empty-state">포스트가 없습니다<div class="hint">왼쪽 폼에서 첫 포스트를 작성해보세요</div></div>';
+    return;
+  }
+  const sorted = [...posts].sort((a,b) => b.id - a.id);
+  el.innerHTML = sorted.map(p => `
+    <div class="post-item${editingId === p.id ? ' active' : ''}" id="item-${p.id}">
+      <div class="post-meta">
+        <div class="post-title-txt">${esc(p.title)}</div>
+        <div class="post-date-txt">${p.date}</div>
+      </div>
+      <span class="cat-badge">${esc(p.category)}</span>
+      <div class="item-actions">
+        <button class="ia-btn ia-edit" onclick="editPost('${p.id}')">편집</button>
+        <button class="ia-btn ia-del" onclick="deletePost('${p.id}')">삭제</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ── 저장 ── */
+function savePost() {
+  const title   = document.getElementById('fTitle').value.trim();
+  const cat     = document.getElementById('fCat').value;
+  const tagsRaw = document.getElementById('fTags').value.trim();
+  const summary = document.getElementById('fSummary').value.trim();
+  const content = document.getElementById('fContent').value.trim();
+
+  if (!title) { toast('제목을 입력해주세요', true); return; }
+  if (!content) { toast('본문을 입력해주세요', true); return; }
+
+  const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
+  const text = content.replace(/<[^>]+>/g, '');
+  const autoSummary = summary || text.slice(0, 100) + (text.length > 100 ? '…' : '');
+  const readTime = Math.max(1, Math.ceil(text.length / 200));
+
+  if (editingId) {
+    const idx = posts.findIndex(p => p.id === editingId);
+    if (idx !== -1) {
+      posts[idx] = { ...posts[idx], title, category: cat, tags, summary: autoSummary, content, readTime };
+    }
+    toast('포스트가 수정되었습니다');
+  } else {
+    const now = new Date();
+    const date = now.toISOString().slice(0, 10);
+    posts.push({ id: String(Date.now()), title, date, category: cat, tags, summary: autoSummary, content, readTime });
+    toast('포스트가 저장되었습니다');
+  }
+
+  save();
+  resetForm();
+  renderList();
+}
+
+/* ── 편집 ── */
+function editPost(id) {
+  const p = posts.find(p => p.id === id);
+  if (!p) return;
+  editingId = id;
+  document.getElementById('formTitle').textContent = 'EDIT POST';
+  document.getElementById('fTitle').value = p.title;
+  document.getElementById('fCat').value = p.category;
+  document.getElementById('fTags').value = (p.tags || []).join(', ');
+  document.getElementById('fSummary').value = p.summary || '';
+  document.getElementById('fContent').value = p.content;
+  renderList();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ── 삭제 ── */
+function deletePost(id) {
+  if (!confirm('이 포스트를 삭제할까요?')) return;
+  posts = posts.filter(p => p.id !== id);
+  if (editingId === id) resetForm();
+  save();
+  renderList();
+  toast('삭제되었습니다');
+}
+
+/* ── 폼 초기화 ── */
+function resetForm() {
+  editingId = null;
+  document.getElementById('formTitle').textContent = 'NEW POST';
+  document.getElementById('fTitle').value = '';
+  document.getElementById('fCat').value = '기초';
+  document.getElementById('fTags').value = '';
+  document.getElementById('fSummary').value = '';
+  document.getElementById('fContent').value = '';
+  renderList();
+}
+
+/* ── 툴바 삽입 ── */
+function ins(type) {
+  const ta = document.getElementById('fContent');
+  const start = ta.selectionStart;
+  const end = ta.selectionEnd;
+  const sel = ta.value.slice(start, end);
+  const templates = {
+    'p':          `<p>${sel || '내용'}</p>`,
+    'h2':         `<h2>${sel || '소제목'}</h2>`,
+    'h3':         `<h3>${sel || '소제목'}</h3>`,
+    'ul':         `<ul>\n  <li>${sel || '항목'}</li>\n  <li></li>\n</ul>`,
+    'code-js':    `<pre><code class="language-javascript">${sel || '// 코드'}</code></pre>`,
+    'code-bash':  `<pre><code class="language-bash">${sel || '$ 명령어'}</code></pre>`,
+    'code-py':    `<pre><code class="language-python">${sel || '# 코드'}</code></pre>`,
+    'blockquote': `<blockquote>${sel || '인용문'}</blockquote>`,
+    'strong':     `<strong>${sel || '강조'}</strong>`,
+    'a':          `<a href="URL">${sel || '링크 텍스트'}</a>`,
+  };
+  const snippet = templates[type] || '';
+  ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
+  ta.focus();
+  ta.selectionStart = ta.selectionEnd = start + snippet.length;
+}
+
+/* ── 토스트 ── */
+function toast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show' + (isError ? ' error' : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = ''; }, 2400);
+}
+
+/* ── 초기화 ── */
+load();
+renderList();
+
+/* ── 테마 토글 ── */
+function initTheme() {
+  if (localStorage.getItem('ohfive_theme') === 'light') {
+    document.documentElement.classList.add('light');
+    document.getElementById('themeBtn').textContent = '다크';
+  }
+}
+function toggleTheme() {
+  const isLight = document.documentElement.classList.toggle('light');
+  localStorage.setItem('ohfive_theme', isLight ? 'light' : 'dark');
+  document.getElementById('themeBtn').textContent = isLight ? '다크' : '라이트';
+}
+initTheme();
+</script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>소개 — 오후다섯씨</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:     #0d0d1a;
+    --amber:  #ffaa44;
+    --coral:  #ff7755;
+    --green:  #00ff88;
+    --violet: #aa88ff;
+    --text:   #c8c8e8;
+    --dim:    rgba(200,200,232,0.45);
+    --border: rgba(255,170,68,0.15);
+  }
+
+  body {
+    background: radial-gradient(ellipse at 30% 40%, #1a0d08 0%, #0d0d1a 65%);
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.015) 2px, rgba(0,0,0,0.015) 4px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── 헤더 ── */
+  header {
+    background: rgba(13,13,26,0.92);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  .logo { text-decoration: none; }
+  .logo-main { font-size: 1.15rem; font-weight: bold; color: var(--amber); text-shadow: 0 0 14px rgba(255,170,68,0.55); letter-spacing: 2px; display: block; }
+  .logo-sub { font-size: 0.55rem; color: var(--dim); letter-spacing: 5px; display: block; margin-top: 1px; }
+  nav { display: flex; gap: 10px; margin-left: auto; }
+  nav a { color: var(--dim); text-decoration: none; font-size: 0.75rem; letter-spacing: 1px; padding: 6px 12px; border: 1px solid transparent; border-radius: 4px; transition: all 0.2s; }
+  nav a:hover, nav a.active { color: var(--amber); border-color: var(--border); }
+  @media (max-width: 640px) { header { padding: 12px 16px; } }
+
+  /* ── 컨텐츠 ── */
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 56px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── 페이지 제목 ── */
+  .page-label { font-size: 0.62rem; letter-spacing: 5px; color: var(--amber); margin-bottom: 12px; }
+  .page-title {
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    color: var(--text);
+    letter-spacing: 2px;
+    line-height: 1.25;
+    margin-bottom: 6px;
+    text-shadow: 0 0 30px rgba(255,170,68,0.1);
+  }
+  .page-title em { color: var(--amber); font-style: normal; }
+  .page-sub { color: var(--dim); font-size: 0.8rem; letter-spacing: 1px; margin-bottom: 48px; font-family: Georgia, serif; }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--amber), transparent);
+    margin: 40px 0;
+    opacity: 0.3;
+  }
+
+  /* ── 섹션 ── */
+  .section { margin-bottom: 48px; }
+  .section-label { font-size: 0.62rem; letter-spacing: 4px; color: var(--coral); margin-bottom: 16px; }
+  .section-title { font-size: 1rem; color: var(--amber); letter-spacing: 2px; margin-bottom: 14px; }
+
+  .body-text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 0.95rem;
+    line-height: 1.9;
+    color: #d0d0ec;
+  }
+  .body-text p { margin-bottom: 1.2em; }
+  .body-text em { color: var(--amber); font-style: normal; }
+
+  /* ── 5시의 의미 ── */
+  .highlight-box {
+    background: rgba(255,170,68,0.05);
+    border: 1px solid rgba(255,170,68,0.2);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 8px 8px 0;
+    padding: 20px 24px;
+    margin: 24px 0;
+    font-family: Georgia, serif;
+    font-size: 0.9rem;
+    line-height: 1.85;
+    color: #d0d0ec;
+  }
+  .highlight-box strong { color: var(--amber); font-family: 'Courier New', monospace; font-size: 0.85rem; letter-spacing: 1px; }
+
+  /* ── 기술 스택 ── */
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+  }
+  .stack-item {
+    background: rgba(37,37,64,0.5);
+    border: 1px solid rgba(170,136,255,0.2);
+    border-radius: 7px;
+    padding: 12px 14px;
+    font-size: 0.72rem;
+    color: var(--violet);
+    letter-spacing: 1px;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .stack-item:hover { background: rgba(170,136,255,0.1); border-color: var(--violet); }
+  .stack-item .stack-icon { font-size: 1.2rem; display: block; margin-bottom: 5px; }
+
+  /* ── 카테고리 설명 ── */
+  .cat-list { display: flex; flex-direction: column; gap: 10px; }
+  .cat-item {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .cat-name {
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    color: var(--violet);
+    background: rgba(170,136,255,0.1);
+    border: 1px solid rgba(170,136,255,0.25);
+    border-radius: 3px;
+    padding: 3px 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-width: 70px;
+    text-align: center;
+  }
+  .cat-desc { font-size: 0.78rem; color: var(--dim); font-family: Georgia, serif; line-height: 1.5; }
+
+  /* ── 푸터 ── */
+  footer {
+    border-top: 1px solid var(--border);
+    color: var(--dim);
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+    padding: 20px 40px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── 테마 버튼 ── */
+  .theme-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--dim);
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    padding: 5px 10px;
+    transition: all 0.2s;
+  }
+  .theme-btn:hover { color: var(--amber); border-color: rgba(255,170,68,0.4); }
+
+  /* ── 라이트 모드 ── */
+  html.light {
+    --amber:  #b86800;
+    --coral:  #cc3311;
+    --green:  #006633;
+    --violet: #6633bb;
+    --red:    #cc2222;
+    --text:   #1e1e2e;
+    --dim:    rgba(30,30,46,0.55);
+    --border: rgba(160,110,0,0.22);
+  }
+  html.light body {
+    background: radial-gradient(ellipse at 30% 40%, #f5e8cc 0%, #fdf8f0 65%);
+  }
+  html.light body::before { opacity: 0; }
+  html.light header {
+    background: rgba(253,248,240,0.93);
+    border-bottom-color: rgba(180,120,0,0.18);
+  }
+  html.light .highlight-box {
+    background: rgba(180,120,0,0.05);
+    color: rgba(30,30,46,0.85);
+    border-left-color: var(--amber);
+  }
+  html.light .body-text { color: #2a2a3a; }
+  html.light .stack-item { background: rgba(240,224,200,0.6); border-color: rgba(140,100,180,0.22); }
+  html.light .cat-name { background: rgba(140,100,180,0.1); border-color: rgba(140,100,180,0.22); }
+  html.light .cat-desc { color: rgba(30,30,46,0.6); }
+  html.light footer { color: rgba(30,30,46,0.5); border-top-color: rgba(160,110,0,0.2); }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">
+    <span class="logo-main">오후다섯씨</span>
+    <span class="logo-sub">五·後·五·時</span>
+  </a>
+  <nav>
+    <a href="index.html">목록</a>
+    <a href="about.html" class="active">소개</a>
+    <a href="admin.html">관리</a>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">라이트</button>
+  </nav>
+</header>
+
+<main>
+  <p class="page-label">ABOUT</p>
+  <h1 class="page-title">안녕하세요,<br><em>오후다섯씨</em>입니다</h1>
+  <p class="page-sub">오후 다섯 시, 하루가 황금빛으로 물드는 시간의 기록</p>
+
+  <div class="section">
+    <p class="section-label">오후 다섯 시에 대하여</p>
+    <div class="highlight-box">
+      <strong>오후 5시</strong>는 하루 중 가장 특별한 시간입니다.<br><br>
+      업무가 마무리되고, 바쁜 낮의 소음이 잦아들며,
+      창밖으로 햇빛이 황금빛으로 기울기 시작하는 그 순간—
+      마침내 자신만의 시간이 찾아옵니다.<br><br>
+      이 블로그는 그런 오후 다섯 시의 감각으로 씁니다.
+      서두르지 않고, 그렇다고 느슨하지도 않게.
+      하루 동안 쌓인 생각들을 황혼빛 아래서 천천히 정리합니다.
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <p class="section-label">이 블로그는</p>
+    <div class="body-text">
+      <p>
+        개발하면서 배운 것들, 막혔다가 뚫린 것들, 다음에 또 쓸 것 같아서 기록해두는 것들을 씁니다.
+        <em>기초부터 다시</em> 정리하는 글도 많습니다—완전히 안다고 생각했는데 막상 설명하려면 버벅거리는 것들이요.
+      </p>
+      <p>
+        완성도 높은 아티클보다는, 솔직하게 배워가는 과정을 담습니다.
+        틀렸던 것도, 돌아간 것도, 나중에서야 이해한 것도 그대로 씁니다.
+      </p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <p class="section-label">카테고리</p>
+    <div class="cat-list">
+      <div class="cat-item">
+        <span class="cat-name">기초</span>
+        <span class="cat-desc">언어 문법, 자료구조, 네트워크 등 기본기 재정리</span>
+      </div>
+      <div class="cat-item">
+        <span class="cat-name">알고리즘</span>
+        <span class="cat-desc">문제 풀이 과정과 접근 방식 기록</span>
+      </div>
+      <div class="cat-item">
+        <span class="cat-name">도구</span>
+        <span class="cat-desc">Git, CLI, 에디터, 개발 환경 설정 팁</span>
+      </div>
+      <div class="cat-item">
+        <span class="cat-name">회고</span>
+        <span class="cat-desc">프로젝트 후기, 배운 점, 다음엔 이렇게 할 것들</span>
+      </div>
+      <div class="cat-item">
+        <span class="cat-name">기타</span>
+        <span class="cat-desc">그 외 기록해두고 싶은 것들</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <p class="section-label">기술 스택</p>
+    <div class="stack-grid">
+      <div class="stack-item"><span class="stack-icon">🌐</span>HTML / CSS</div>
+      <div class="stack-item"><span class="stack-icon">⚡</span>JavaScript</div>
+      <div class="stack-item"><span class="stack-icon">🐍</span>Python</div>
+      <div class="stack-item"><span class="stack-icon">🐙</span>Git</div>
+      <div class="stack-item"><span class="stack-icon">🐧</span>Linux</div>
+      <div class="stack-item"><span class="stack-icon">🔧</span>CLI Tools</div>
+    </div>
+  </div>
+</main>
+
+<footer>오후다섯씨 — 오후 다섯 시, 하루가 황금빛으로 물드는 시간</footer>
+
+<script>
+function initTheme() {
+  if (localStorage.getItem('ohfive_theme') === 'light') {
+    document.documentElement.classList.add('light');
+    document.getElementById('themeBtn').textContent = '다크';
+  }
+}
+function toggleTheme() {
+  const isLight = document.documentElement.classList.toggle('light');
+  localStorage.setItem('ohfive_theme', isLight ? 'light' : 'dark');
+  document.getElementById('themeBtn').textContent = isLight ? '다크' : '라이트';
+}
+initTheme();
+</script>
+</body>
+</html>
