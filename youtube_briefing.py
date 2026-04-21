@@ -13,7 +13,8 @@ RECIPIENT = "ktx21ktx@gmail.com"
 
 
 def search_youtube(keyword):
-    """키워드로 최근 1개월 YouTube 영상 검색"""
+    """키워드로 최근 1개월 YouTube 영상 검색 (재시도 포함)"""
+    import time
     one_month_ago = (datetime.now(timezone.utc) - timedelta(days=30)).strftime(
         "%Y-%m-%dT%H:%M:%SZ"
     )
@@ -27,9 +28,18 @@ def search_youtube(keyword):
         "maxResults": MAX_RESULTS,
         "key": API_KEY,
     }
-    resp = requests.get(url, params=params, timeout=15)
-    resp.raise_for_status()
-    return resp.json()
+    for attempt, delay in enumerate([0, 2, 4, 8]):
+        if delay:
+            time.sleep(delay)
+        try:
+            resp = requests.get(url, params=params, timeout=15)
+            resp.raise_for_status()
+            return resp.json()
+        except Exception as e:
+            if attempt == 3:
+                raise
+            print(f"  ↩️  재시도 {attempt+1}/3 ({delay}s 후): {e}")
+    return {"items": []}
 
 
 def get_video_stats(video_ids):
